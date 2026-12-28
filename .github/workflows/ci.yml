@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        # Paths, code pages and open files differ on Windows
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Test
+        run: uv run pytest
+
+  core:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # ozon-parser may not be open yet: then there is nothing to compare with
+      - name: Get ozon-parser
+        id: ozon
+        continue-on-error: true
+        run: GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/mpdata-dev/ozon-parser "$RUNNER_TEMP/ozon-parser"
+
+      - name: Say that the check was skipped
+        if: steps.ozon.outcome == 'failure'
+        run: echo "::warning::ozon-parser is not available, the shared core was not compared"
+
+      - name: The shared core is the same as in ozon-parser
+        if: steps.ozon.outcome == 'success'
+        run: python3 scripts/sync_core.py --check "$RUNNER_TEMP/ozon-parser"

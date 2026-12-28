@@ -1,0 +1,75 @@
+[project]
+name = "wildberries-parser"
+version = "0.1.0"
+description = "Парсер Wildberries: весь магазин продавца в Excel. Цены, остатки, рейтинг. Карточки и отзывы без ключа"
+dynamic = ["readme"]
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+requires-python = ">=3.12"
+authors = [{ name = "mpdata", email = "support@mpdata.dev" }]
+keywords = ["wildberries", "wb", "wildberries-parser", "wildberries-scraper", "wb-parser", "парсер-wildberries", "парсер-вб", "excel"]
+classifiers = [
+    "Environment :: Console",
+    "Natural Language :: Russian",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business",
+]
+dependencies = [
+    "httpx2>=2.12,<3",
+    "mpdata>=1,<2",
+    "openpyxl>=3.1,<4",
+    "pillow>=11",
+    "typer>=0.15",
+    "xlsxwriter>=3.2,<4",
+]
+
+[project.urls]
+Homepage = "https://mpdata.dev/?utm_source=github&utm_medium=readme&utm_content=wildberries-parser"
+Repository = "https://github.com/mpdata-dev/wildberries-parser"
+
+[project.scripts]
+wildberries-parser = "wildberries_parser.cli:cli"
+
+[build-system]
+requires = ["hatchling<2", "hatch-fancy-pypi-readme>=25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["wildberries_parser"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["wildberries_parser", "README.md", "LICENSE", "THIRD_PARTY.md"]
+
+# PyPI does not know the files of the repository: pictures and links need full addresses there
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src|srcset)="docs/'
+replacement = '\1="https://raw.githubusercontent.com/mpdata-dev/wildberries-parser/main/docs/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'href="examples/'
+replacement = 'href="https://github.com/mpdata-dev/wildberries-parser/blob/main/examples/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((examples/|LICENSE|THIRD_PARTY)'
+replacement = '](https://github.com/mpdata-dev/wildberries-parser/blob/main/\1'
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9"]
