@@ -105,7 +105,7 @@ def prepare_path(path: Path) -> Path:
     if not path.suffix:
         path = path.with_name(path.name + SUFFIX)
     if path.suffix.lower() != SUFFIX:
-        raise UsageError(f"Программа пишет только Excel, назовите файл так: {path.stem}{SUFFIX}")
+        raise UsageError(f"Парсер пишет только Excel, назовите файл так: {path.stem}{SUFFIX}")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists():
@@ -143,7 +143,7 @@ def read_previous(
             rows=[dict(zip(header, row, strict=False)) for row in rows if any(row)],
         )
     except _NOT_OURS as error:
-        raise _occupied(path, "в нём не таблица этой программы") from error
+        raise _occupied(path, "в нём не таблица этого парсера") from error
 
     if about.get(ABOUT_WHAT) != what:
         raise _occupied(path, f"в нём другой сбор: {about.get(ABOUT_WHAT)}")

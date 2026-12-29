@@ -94,7 +94,7 @@ def read_open_data(ids: Iterable[str]) -> OpenData:
     except OpenDataError as error:
         result.failure = str(error)
     except (KeyError, TypeError, ValueError):
-        result.failure = "WB сменил формат данных. Обновите программу."
+        result.failure = "WB сменил формат данных. Обновите парсер."
 
     reviews = [review for family in families.values() for review in family["feedbacks"] or []]
     if reviews:
