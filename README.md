@@ -205,7 +205,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 </picture>
 </p>
 
-Поставьте `uv`, сохраните ключ и скачайте первый магазин. Данные даёт наш сервис [mpdata](https://mpdata.dev/?utm_source=github&utm_medium=readme&utm_content=wildberries-parser). Бесплатно 1&nbsp;000 кредитов в месяц, карта не нужна. Этого хватает, чтобы каждый день проверять четыре магазина по 500 товаров.
+Поставьте `uv`, сохраните ключ и скачайте первый магазин. Данные даёт наш сервис [mpdata](https://mpdata.dev/?utm_source=github&utm_medium=readme&utm_content=wildberries-parser). Бесплатно 1&nbsp;000 кредитов в месяц, без карты. Этого хватает, чтобы каждый день проверять четыре магазина по 500 товаров.
 
 Для карточки и отзывов ключ не нужен, второй шаг пропустите.
 
