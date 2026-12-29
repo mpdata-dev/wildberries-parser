@@ -162,7 +162,7 @@ def _features(product_id: str, card: dict[str, Any]) -> list[tuple[str, str, str
 def _product(
     product_id: str, card: dict[str, Any], photo: str, summary: dict[str, Any] | None = None
 ) -> Product:
-    """The card in the shape of mpdata, so that it takes the same columns."""
+    """The card in the shape of MPData, so that it takes the same columns."""
     known: dict[str, Any] = {
         "id": product_id,
         "title": card.get("imt_name") or card["subj_name"],

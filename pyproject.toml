@@ -1,12 +1,12 @@
 [project]
 name = "wildberries-parser"
-version = "0.1.0"
+version = "0.1.1"
 description = "Парсер Wildberries: весь магазин продавца в Excel. Цены, остатки, рейтинг. Карточки и отзывы без ключа"
 dynamic = ["readme"]
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
 requires-python = ">=3.12"
-authors = [{ name = "mpdata", email = "support@mpdata.dev" }]
+authors = [{ name = "MPData", email = "support@mpdata.dev" }]
 keywords = ["wildberries", "wb", "wildberries-parser", "wildberries-scraper", "wb-parser", "парсер-wildberries", "парсер-вб", "excel"]
 classifiers = [
     "Environment :: Console",

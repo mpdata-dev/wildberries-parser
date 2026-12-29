@@ -1,4 +1,4 @@
-"""Reads products through mpdata and says in plain Russian what went wrong."""
+"""Reads products through MPData and says in plain Russian what went wrong."""
 
 from __future__ import annotations
 
@@ -278,7 +278,7 @@ def how_to_get_key(command: str, lead: str) -> str:
         settings = "~/.bashrc" if os.environ.get("SHELL", "").endswith("bash") else "~/.zshrc"
         save = f"echo 'export {KEY_VARIABLE}=\"ваш ключ\"' >> {settings}"
     return (
-        f"{lead} ключ mpdata, это наш сервис: 1 000 кредитов в месяц бесплатно, без карты.\n"
+        f"{lead} ключ MPData, это наш сервис: 1 000 кредитов в месяц бесплатно, без карты.\n"
         f"  1. Создайте ключ: {key_link(command)}\n"
         f"  2. Сохраните его насовсем: {save}\n"
         "  3. Откройте новое окно терминала и повторите команду."
@@ -308,7 +308,7 @@ def explain(error: ApiError, marketplace: Marketplace, credits_left: int | None)
             cost = plural(error.credits_charged, "кредит", "кредита", "кредитов")
             spent = f", но списано {cost}" if error.credits_charged else ""
             return (
-                f"Ответ mpdata не удалось прочитать{spent}. Повторите команду, повтор оплачивается "
+                f"Ответ MPData не удалось прочитать{spent}. Повторите команду, повтор оплачивается "
                 f"заново. Если не поможет, обновите программу: uvx {marketplace.command}@latest"
             )
         case "rate_limited":
