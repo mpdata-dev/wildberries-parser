@@ -280,7 +280,7 @@ def how_to_get_key(command: str, lead: str) -> str:
     return (
         f"{lead} ключ MPData, это наш сервис: 1 000 кредитов в месяц бесплатно, без карты.\n"
         f"  1. Создайте ключ: {key_link(command)}\n"
-        f"  2. Сохраните его насовсем: {save}\n"
+        f"  2. Сохраните его: {save}\n"
         "  3. Откройте новое окно терминала и повторите команду."
     )
 
@@ -301,7 +301,7 @@ def explain(error: ApiError, marketplace: Marketplace, credits_left: int | None)
             need = f": нужно {error.credits_required}{left}" if error.credits_required else ""
             advice = "Уменьшите --limit. " if credits_left else ""
             return (
-                f"Не хватило кредитов{need}. {advice}Когда придут новые бесплатные, видно здесь: "
+                f"Не хватило кредитов{need}. {advice}Дата обновления указана в кабинете: "
                 f"https://app.mpdata.dev/billing?{_LABEL}={marketplace.command}"
             )
         case "unreadable_answer":
