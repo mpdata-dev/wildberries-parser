@@ -11,12 +11,11 @@
 </picture>
 </p>
 
-<p align="center"><a href="#установка"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-ustanovit-dark.webp"><img src="docs/b-ustanovit-light.webp" width="156" alt="Установить"></picture></a> <a href="#отзывы-о-товаре"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-otzyvy-dark.webp"><img src="docs/b-otzyvy-light.webp" width="156" alt="Отзывы"></picture></a> <a href="#что-поменялось-за-день"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-izmeneniya-dark.webp"><img src="docs/b-izmeneniya-light.webp" width="156" alt="Изменения"></picture></a> <a href="examples/magazin-primer.xlsx"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-primer-dark.webp"><img src="docs/b-primer-light.webp" width="156" alt="Файл-пример"></picture></a></p>
+<p align="center"><a href="https://github.com/mpdata-dev/wildberries-parser#установка"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-ustanovit-dark.webp"><img src="docs/b-ustanovit-light.webp" width="156" alt="Установить"></picture></a> <a href="https://github.com/mpdata-dev/wildberries-parser#отзывы-о-товаре"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-otzyvy-dark.webp"><img src="docs/b-otzyvy-light.webp" width="156" alt="Отзывы"></picture></a> <a href="https://github.com/mpdata-dev/wildberries-parser#что-поменялось-за-день"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-izmeneniya-dark.webp"><img src="docs/b-izmeneniya-light.webp" width="156" alt="Изменения"></picture></a> <a href="examples/magazin-primer.xlsx"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/b-primer-dark.webp"><img src="docs/b-primer-light.webp" width="156" alt="Файл-пример"></picture></a></p>
 
 <h1 align="center">Парсер Wildberries в&nbsp;Excel</h1>
 
-<p align="center"><b>Кнопка «Скачать», которой нет на Wildberries.</b><br>
-Дайте ссылку на магазин конкурента, и парсер сложит все его товары в Excel: цены, остатки, рейтинг.</p>
+<p align="center">Дайте ссылку на магазин конкурента, и парсер сложит все его товары в Excel: цены, остатки, рейтинг.</p>
 
 ## Скачать первый магазин
 
@@ -33,7 +32,9 @@
 uvx wildberries-parser https://www.wildberries.ru/seller/592198 -o magazin.xlsx
 ```
 
-Вставьте это в PowerShell или «Терминал». Сначала парсер назовёт предел: для магазина это 84 кредита. Магазин на 500 товаров возьмёт 5–7. Первый раз? [Сначала установка](#установка).
+Вставьте это в PowerShell или «Терминал». Первый раз? [Сначала установка](https://github.com/mpdata-dev/wildberries-parser#установка).
+
+До запуска парсер скажет, сколько кредитов может уйти. Магазин на 500 товаров обойдётся в 5–6 кредитов.
 
 Карточка и отзывы собираются без ключа, для магазина и цен он нужен.
 
@@ -110,7 +111,7 @@ uvx wildberries-parser https://www.wildberries.ru/seller/592198 -o magazin.xlsx
 
 Проверьте сразу: найдите задачу в библиотеке планировщика, нажмите на неё правой кнопкой и выберите «Выполнить». Файл `magazin.xlsx` появится в вашей папке пользователя. Если его нет, перезагрузите компьютер.
 
-К восьми утра включите компьютер, ноутбук поставьте на зарядку, а файл закройте.
+В восемь утра компьютер должен быть включён и не в спящем режиме, нужно ещё войти в систему. Ноутбук поставьте на зарядку. Закройте `magazin.xlsx` в Excel.
 
 </details>
 
@@ -124,7 +125,7 @@ uvx wildberries-parser https://www.wildberries.ru/seller/592198 -o magazin.xlsx
 (crontab -l 2>/dev/null; echo "0 8 * * * cd ~ && MPDATA_API_KEY=$MPDATA_API_KEY ~/.local/bin/uvx wildberries-parser https://www.wildberries.ru/seller/592198 -o magazin.xlsx") | crontab -
 ```
 
-Файл `magazin.xlsx` будет в домашней папке. К восьми утра включите компьютер, а файл закройте. Чтобы отменить запуск, удалите эту строку в `crontab -e`.
+Файл `magazin.xlsx` будет в домашней папке. В восемь утра компьютер должен быть включён и не в спящем режиме, а файл закрыт. Чтобы отменить запуск, удалите эту строку в `crontab -e`.
 
 </details>
 
@@ -139,7 +140,7 @@ uvx wildberries-parser https://www.wildberries.ru/seller/592198 -o magazin.xlsx
 </picture>
 </p>
 
-Скачать отзывы так же просто, как магазин: дайте ссылку на товар. Ключ для этого не нужен.
+Дайте ссылку на товар. Ключ для этого не нужен.
 
 ```bash
 uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
@@ -205,7 +206,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 </picture>
 </p>
 
-Поставьте `uv`, сохраните ключ и скачайте первый магазин. Данные даёт наш сервис [MPData](https://mpdata.dev/?utm_source=github&utm_medium=readme&utm_content=wildberries-parser). Бесплатно 1&nbsp;000 кредитов в месяц, без карты. Этого хватает, чтобы каждый день проверять четыре магазина по 500 товаров.
+Поставьте `uv`, сохраните ключ и скачайте первый магазин. Нужен ключ [MPData](https://mpdata.dev/?utm_source=github&utm_medium=readme&utm_content=wildberries-parser), это наш сервис: 1&nbsp;000 кредитов в месяц бесплатно, без карты.
 
 Для карточки и отзывов ключ не нужен, второй шаг пропустите.
 
@@ -219,7 +220,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser) и сохраните его насовсем:
+2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser) и сохраните его:
 
    ```powershell
    setx MPDATA_API_KEY "ваш ключ"
@@ -243,7 +244,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser) и сохраните его насовсем. На macOS:
+2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser) и сохраните его. На macOS:
 
    ```bash
    echo 'export MPDATA_API_KEY="ваш ключ"' >> ~/.zshrc
@@ -279,7 +280,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 | Параметр | Что делает |
 |---|---|
 | `-o`, `--output` | Имя файла `.xlsx`. Без него составится из запроса |
-| `-n`, `--limit` | Сколько товаров собрать. Обычно магазин целиком, из поиска и бренда 100 |
+| `-n`, `--limit` | Сколько товаров собрать. По умолчанию магазин целиком, из поиска и бренда 100 |
 | `--peek` | Показать один товар на экране, файл не писать |
 | `-y`, `--yes` | Не спрашивать согласия на расход больше 100 кредитов |
 
@@ -299,7 +300,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 | Столбец | Что в нём |
 |---|---|
 | Цена, ₽ | Для всех. Рядом цена с WB Кошельком и зачёркнутая |
-| Остаток | До 30 штук ровно, дальше «не меньше». Меняется и от продаж, и от поставок |
+| Остаток | Меньше 30 штук ровно, дальше «не меньше». Меняется и от продаж, и от поставок |
 | Рейтинг, Отзывов | Как на карточке товара |
 | Доставка, ч | До Москвы |
 | Реклама | В поиске: товар стоит на оплаченном месте |
@@ -340,6 +341,6 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 
 Для Ozon есть [такой же парсер](https://github.com/mpdata-dev/ozon-parser).
 
-Код открыт, это обычный Python: меняйте под себя. Лицензия [MIT](LICENSE), авторы использованного кода указаны в [THIRD_PARTY.md](THIRD_PARTY.md).
+Лицензия [MIT](LICENSE), авторы использованного кода указаны в [THIRD_PARTY.md](THIRD_PARTY.md).
 
 *Wildberries (WB) scraper: a seller's whole shop to Excel with one command; product cards and reviews need no API key.*

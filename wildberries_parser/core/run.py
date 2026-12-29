@@ -79,7 +79,7 @@ def start(app: typer.Typer, command: str) -> NoReturn:
     try:
         sys.exit(app(standalone_mode=False) or 0)
     except typer.Abort:
-        typer.secho("Вы остановили программу.", fg="red", err=True)
+        typer.secho("Вы остановили парсер.", fg="red", err=True)
         sys.exit(_NOT_COLLECTED)
     except _CommandLineError as error:
         typer.echo(_in_russian(error, command), err=True)
