@@ -34,8 +34,6 @@ uvx wildberries-parser https://www.wildberries.ru/seller/592198 -o magazin.xlsx
 
 Вставьте это в PowerShell или «Терминал». Первый раз? [Сначала установка](https://github.com/mpdata-dev/wildberries-parser#установка).
 
-До запуска парсер скажет, сколько кредитов может уйти. Магазин на 500 товаров обойдётся в 5–6 кредитов.
-
 Карточка и отзывы собираются без ключа, для магазина и цен он нужен.
 
 <p>
@@ -175,17 +173,6 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 | Сразу несколько товаров | `uvx wildberries-parser 141217830 152540730` | для цены и остатка |
 | Один товар на экране, без файла | `uvx wildberries-parser 141217830 --peek` | для цены и остатка |
 
-В конце парсер пишет, что собрал и сколько потратил:
-
-<p>
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/zapusk-phone-dark.webp">
-  <source media="(max-width: 600px)" srcset="docs/zapusk-phone-light.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/zapusk-dark.webp">
-  <img src="docs/zapusk-light.webp" width="100%" alt="Терминал после команды: готово, 45 товаров, это весь магазин, подешевели 3, подорожали 2, новые 1, пропали 2, потрачен 1 кредит.">
-</picture>
-</p>
-
 ## Установка
 
 <p>
@@ -206,7 +193,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 </picture>
 </p>
 
-Поставьте `uv`, сохраните ключ и скачайте первый магазин. Нужен ключ [MPData](https://mpdata.dev/?utm_source=github&utm_medium=readme&utm_content=wildberries-parser), это наш сервис: 1&nbsp;000 кредитов в месяц бесплатно, без карты.
+Поставьте `uv`, сохраните ключ и скачайте первый магазин. Данные даёт MPData. Есть бесплатный тариф, без карты: [создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser).
 
 Для карточки и отзывов ключ не нужен, второй шаг пропустите.
 
@@ -220,7 +207,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser) и сохраните его:
+2. Сохраните ключ:
 
    ```powershell
    setx MPDATA_API_KEY "ваш ключ"
@@ -244,7 +231,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-2. [Создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser) и сохраните его. На macOS:
+2. Сохраните ключ. На macOS:
 
    ```bash
    echo 'export MPDATA_API_KEY="ваш ключ"' >> ~/.zshrc
@@ -275,14 +262,14 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 </picture>
 </p>
 
-Все параметры покажет `uvx wildberries-parser --help`. Чаще нужны эти:
+Перед большой загрузкой программа спросит согласие. Все параметры покажет `uvx wildberries-parser --help`. Чаще нужны эти:
 
 | Параметр | Что делает |
 |---|---|
 | `-o`, `--output` | Имя файла `.xlsx`. Без него составится из запроса |
 | `-n`, `--limit` | Сколько товаров собрать. По умолчанию магазин целиком, из поиска и бренда 100 |
 | `--peek` | Показать один товар на экране, файл не писать |
-| `-y`, `--yes` | Не спрашивать согласия на расход больше 100 кредитов |
+| `-y`, `--yes` | Не спрашивать согласия перед большой загрузкой |
 
 Если в файле есть ваши листы, парсер его не тронет и попросит другое имя. На листе «Изменения» последнее сравнение. Чтобы сохранить вчерашнее, скопируйте файл перед запуском.
 
@@ -323,10 +310,10 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 |---|---|
 | «Собрано не всё» | Прочитанное сохранено, причина названа рядом. Повторите команду |
 | «WB закрыл этот адрес» | Обновите парсер: `uvx wildberries-parser@latest --version` |
-| «Чтобы их получить, нужен ключ MPData» | Сохраните ключ, как в шаге 2, и откройте новое окно |
+| «Чтобы их получить, нужен ключ» | Сохраните ключ, как в шаге 2, и откройте новое окно |
 | «Ключ не подошёл» | Скопируйте ключ целиком или создайте новый |
-| «Не хватило кредитов» | Уменьшите `--limit` или подождите: дата обновления видна в кабинете на странице [«Оплата»](https://app.mpdata.dev/billing). Карточка и отзывы работают и без кредитов |
-| «Слишком много запросов» | Подождите, сколько написано, и повторите. За отказ кредиты не списываются |
+| Сообщение, что лимит закончился | Уменьшите `--limit` или дождитесь обновления: дата видна в кабинете. Карточка и отзывы одного товара работают и без ключа |
+| «Слишком много запросов» | Подождите, сколько написано, и повторите. Отказ не расходует лимит |
 | «Файл открыт в Excel» | Закройте его и повторите |
 | `uvx` не найден | Откройте новое окно терминала после установки `uv` |
 
