@@ -24,6 +24,8 @@ _TRACKING = re.compile(
 _POPULAR = {("sort", "popular"), ("sorting", "score")}
 """The order of the site that stands in a link by itself."""
 _ROWS_PER_CALL = 500
+CREDITS_TO_ASK = 100
+"""A run that can cost more waits for consent: it is a tenth of a free month."""
 
 
 class Depth(IntEnum):
