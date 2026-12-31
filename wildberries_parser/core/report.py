@@ -89,6 +89,13 @@ def list_line(
     return f"Это {read}, дальше есть ещё. Больше: --limit {next_limit}{cost}"
 
 
+def spent_line(collection: Collection) -> str:
+    """What a run has cost and what is left."""
+    spent = plural(collection.credits_charged, "кредит", "кредита", "кредитов")
+    left = "" if collection.credits_left is None else f", осталось {collection.credits_left}"
+    return f"Потрачено: {spent}{left}"
+
+
 def tell(
     collection: Collection,
     list_text: str | None,
@@ -97,7 +104,6 @@ def tell(
     previous: PreviousRun | None,
     *,
     can_compare_next: bool,
-    show_spent: bool,
 ) -> None:
     """The lines under the headline."""
     lines = [list_text, price_note]
@@ -110,10 +116,6 @@ def tell(
             f"Изменения с {since}. Подробно на листе «{CHANGES}»" if is_changed else f"С {since}"
         )
     lines += collection.notes
-    if show_spent and collection.credits_charged:
-        spent = plural(collection.credits_charged, "кредит", "кредита", "кредитов")
-        left = "" if collection.credits_left is None else f", осталось {collection.credits_left}"
-        lines.append(f"Потрачено: {spent}{left}")
     if can_compare_next:
         lines.append(f"Повторите команду позже, и в файле появится лист «{CHANGES}»")
     if not collection.problems:

@@ -31,7 +31,7 @@ from .market import (
 )
 from .names import CHANGES, PHOTO, PRODUCTS
 from .photos import download_photos
-from .report import about_sheet, list_line, say, tell, why_empty
+from .report import about_sheet, list_line, say, spent_line, tell, why_empty
 from .workbook import (
     SUFFIX,
     PreviousRun,
@@ -153,9 +153,12 @@ def run(marketplace: Marketplace, command: Command, collect: Collect) -> None:
 
     read = partial(collect, marketplace, target, limit, full=command.full)
     collection = _show_progress(read)
+    if is_large:
+        # said before the file is written: the money is gone even if there is no file
+        say(spent_line(collection))
     if not collection.products:
         _fail(why_empty(marketplace, target, collection), _NOT_COLLECTED)
-    _save(marketplace, target, collection, place, full=command.full, is_large=is_large)
+    _save(marketplace, target, collection, place, full=command.full)
 
 
 def _find_place(
@@ -261,7 +264,6 @@ def _save(
     place: Place,
     *,
     full: bool,
-    is_large: bool,
 ) -> None:
     """Writes the file and tells about it. A run that broke off goes to a file of its own: the
     previous whole table stays to compare with."""
@@ -306,7 +308,6 @@ def _save(
         comparison,
         previous,
         can_compare_next=can_compare and comparison is None,
-        show_spent=is_large,
     )
     if collection.problems:
         raise typer.Exit(_NOT_COLLECTED)
