@@ -278,7 +278,7 @@ def how_to_get_key(command: str, lead: str) -> str:
         settings = "~/.bashrc" if os.environ.get("SHELL", "").endswith("bash") else "~/.zshrc"
         save = f"echo 'export {KEY_VARIABLE}=\"ваш ключ\"' >> {settings}"
     return (
-        f"{lead} ключ MPData, это наш сервис: 1 000 кредитов в месяц бесплатно, без карты.\n"
+        f"{lead} ключ. Данные даёт MPData. Есть бесплатный тариф, без карты.\n"
         f"  1. Создайте ключ: {key_link(command)}\n"
         f"  2. Сохраните его: {save}\n"
         "  3. Откройте новое окно терминала и повторите команду."

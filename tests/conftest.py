@@ -81,7 +81,7 @@ def cards(*products, missing=(), code="not_found"):
         "products": list(products),
         "errors": [{"id": one, "code": code} for one in missing],
         "not_read": [],
-        "meta": {"credits_charged": 3 * len(products), "credits_remaining": 900},
+        "meta": {"credits_charged": len(products), "credits_remaining": 900},
     }
 
 
