@@ -14,7 +14,7 @@ from mpdata import ApiError, AuthenticationError, Client, Product, UnavailableEr
 from .market import Marketplace, Sheet, Target, plural
 
 KEY_VARIABLE = "MPDATA_API_KEY"
-_LABEL = "utm_source=github&utm_medium=readme&utm_content"
+_LABEL = "utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content"
 _CARDS_AT_ONCE = 5
 _OUT_OF_CREDITS = "insufficient_credits"
 _UNREADABLE = "unreadable_answer"
