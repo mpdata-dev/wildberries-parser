@@ -371,3 +371,11 @@ def test_the_key_is_kept_for_the_next_day():
         "echo 'export MPDATA_API_KEY=\"ваш ключ\"' >> ~/.bashrc",
     ):
         assert command in readme
+
+
+def test_peek_reads_only_the_first_of_the_products(api, site):
+    api.will_answer(cards(product(10001)))
+    result = run(*[str(number) for number in range(10001, 10102)], "--peek")
+    assert result.exit_code == 0, result.output
+    [(path, params)] = api.asked
+    assert "10001" in f"{path} {params}" and "10002" not in f"{path} {params}"
