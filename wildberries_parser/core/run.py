@@ -17,7 +17,18 @@ import typer
 
 from .changes import Comparison, compare, has_prices
 from .collect import Collection, Progress, WaitNotice, has_key
-from .market import Column, Depth, Kind, Marketplace, Sheet, Target, UsageError, plural, sheet_of
+from .market import (
+    CREDITS_TO_ASK,
+    Column,
+    Depth,
+    Kind,
+    Marketplace,
+    Sheet,
+    Target,
+    UsageError,
+    plural,
+    sheet_of,
+)
 from .names import CHANGES, PHOTO, PRODUCTS
 from .photos import download_photos
 from .report import about_sheet, list_line, say, tell, why_empty
@@ -31,8 +42,6 @@ from .workbook import (
 )
 
 PLACE = Column("Место", Kind.COUNT, 9, lambda _: None)
-CREDITS_TO_ASK = 100
-"""A run that can cost more waits for consent: it is a tenth of a free month."""
 _FORBIDDEN_IN_NAMES = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
 _NOT_COLLECTED, _WRONG_COMMAND = 1, 2
 _PROGRESS_WIDTH = 60
@@ -135,7 +144,10 @@ def run(marketplace: Marketplace, command: Command, collect: Collect) -> None:
         typer.echo(f"{marketplace.title}: {textwrap.shorten(target.title, 90, placeholder='…')}")
         if target.ignored:
             say(f"Фильтры из ссылки не применены: {', '.join(target.ignored)}")
-        _agree_on_cost(marketplace, target, limit, command)
+        most = marketplace.most_credits(target, limit, full=command.full)
+        is_large = most > CREDITS_TO_ASK and has_key()
+        if is_large:
+            _agree_on_cost(most, command)
     except UsageError as error:
         _fail(str(error), _WRONG_COMMAND)
 
@@ -143,7 +155,7 @@ def run(marketplace: Marketplace, command: Command, collect: Collect) -> None:
     collection = _show_progress(read)
     if not collection.products:
         _fail(why_empty(marketplace, target, collection), _NOT_COLLECTED)
-    _save(marketplace, target, collection, place, full=command.full)
+    _save(marketplace, target, collection, place, full=command.full, is_large=is_large)
 
 
 def _find_place(
@@ -173,21 +185,15 @@ def _find_place(
     return lesser
 
 
-def _agree_on_cost(
-    marketplace: Marketplace, target: Target, limit: int | None, command: Command
-) -> None:
-    """Names the most that the run can cost and asks about a large sum.
+def _agree_on_cost(most: int, command: Command) -> None:
+    """Names the most that a large run can cost and asks about it.
 
     Raises:
         UsageError: Nobody agreed.
     """
-    most = marketplace.most_credits(target, limit, full=command.full)
     cost = plural(most, "кредита", "кредитов", "кредитов")
-    is_whole = limit is None and not target.product_ids
-    largest = f"{marketplace.most_rows:,}".replace(",", " ")
-    why = f". Столько стоит самый большой магазин, {largest} товаров" if is_whole else ""
-    say(f"Расход: до {cost}{why}" if most else "Расход: 0 кредитов, ключ не нужен")
-    if most <= CREDITS_TO_ASK or command.yes or not has_key():
+    say(f"Расход: до {cost}")
+    if command.yes:
         return
     if not _is_person_here():
         raise UsageError(f"Чтобы согласиться на расход до {cost}, добавьте --yes")
@@ -255,6 +261,7 @@ def _save(
     place: Place,
     *,
     full: bool,
+    is_large: bool,
 ) -> None:
     """Writes the file and tells about it. A run that broke off goes to a file of its own: the
     previous whole table stays to compare with."""
@@ -294,11 +301,12 @@ def _save(
         typer.secho(f"Готово: {result}", fg="green")
     tell(
         collection,
-        list_line(marketplace, target, collection),
+        list_line(marketplace, target, collection, full=full),
         price_note,
         comparison,
         previous,
         can_compare_next=can_compare and comparison is None,
+        show_spent=is_large,
     )
     if collection.problems:
         raise typer.Exit(_NOT_COLLECTED)

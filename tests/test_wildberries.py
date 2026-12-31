@@ -308,7 +308,7 @@ def test_the_cost_of_a_shop_is_known_before_it_is_read(api, total, size):
     api.will_answer(shop)
     result = run(SHOP, "-o", "magazin.xlsx")
     assert result.exit_code == 0, result.output
-    assert "до 84 кредитов. Столько стоит самый большой магазин, 6 000 товаров" in result.output
+    assert "кредит" not in result.output, "a shop of any size costs less than is asked about"
     assert len(rows("magazin.xlsx")) == total
     assert api.asked[0][1]["limit"] == "500"
     assert shop.charged <= -(-total // 100) + 2 * -(-total // 500), "pages are not paid for twice"
@@ -319,7 +319,7 @@ def test_the_reading_stops_at_the_cost_it_named(api):
     api.will_answer(shop)
     result = run(SHOP, "--limit", "500", "-o", "magazin.xlsx")
     assert result.exit_code == 1
-    assert "до 7 кредитов" in result.output and "Остановились на" in result.output
+    assert "Остановились на" in result.output
     assert shop.charged <= 7
 
 
