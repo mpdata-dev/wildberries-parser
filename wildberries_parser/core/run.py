@@ -8,7 +8,7 @@ import re
 import sys
 import textwrap
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 from typing import NoReturn, Protocol
@@ -247,6 +247,7 @@ def _default_path(marketplace: Marketplace, target: Target) -> Path:
 
 def _peek(marketplace: Marketplace, target: Target, command: Command, collect: Collect) -> None:
     """One product as JSON on stdout, no file."""
+    target = replace(target, product_ids=target.product_ids[:1])
     collection = _show_progress(partial(collect, marketplace, target, 1, full=command.full))
     if not collection.products:
         _fail(why_empty(marketplace, target, collection), _NOT_COLLECTED)
