@@ -311,7 +311,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 | «WB закрыл этот адрес» | Обновите парсер: `uvx wildberries-parser@latest --version` |
 | «Чтобы их получить, нужен ключ» | Сохраните ключ, как в шаге 2, и откройте новое окно |
 | «Ключ не подошёл» | Скопируйте ключ целиком или создайте новый |
-| «Кредиты закончились» | [Докупите кредиты](https://app.mpdata.dev/billing?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wildberries-parser) |
+| «Не хватает кредитов» | [Докупите кредиты](https://app.mpdata.dev/billing?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wildberries-parser) |
 | «Слишком много запросов» | Подождите, сколько написано, и повторите |
 | «Файл открыт в Excel» | Закройте его и повторите |
 | `uvx` не найден | Откройте новое окно терминала после установки `uv` |

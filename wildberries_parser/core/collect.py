@@ -258,7 +258,7 @@ def explain(error: ApiError, marketplace: Marketplace) -> str:
     match error.code:
         case "insufficient_credits":
             return (
-                "Кредиты закончились. Докупить: "
+                "Не хватает кредитов. Докупить: "
                 f"https://app.mpdata.dev/billing?{_LABEL}={marketplace.command}"
             )
         case "unreadable_answer":

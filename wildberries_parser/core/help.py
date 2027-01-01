@@ -20,7 +20,7 @@ class RussianCommand(TyperCommand):
             params = [
                 one
                 for one in self.get_params(ctx)
-                if one.param_type_name == kind and not getattr(one, "hidden", False)
+                if one.param_type_name == kind and not one.hidden
             ]
             with formatter.section(heading):
                 formatter.write_dl([(_name(one), one.help or "") for one in params])

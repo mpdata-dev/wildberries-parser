@@ -225,10 +225,10 @@ def test_closed_reviews_do_not_lose_the_card(api, site, monkeypatch):
 
 
 def test_reviews_stay_when_credits_ran_out(api, site):
-    api.will_answer(problem(402, "insufficient_credits", credits_required=1))
+    api.will_answer(problem(402, "insufficient_credits"))
     result = run(CARD, "-o", "card.xlsx")
     assert result.exit_code == 1
-    assert "Кредиты закончились. Докупить: https://app.mpdata.dev/billing?" in result.output
+    assert "Не хватает кредитов. Докупить: https://app.mpdata.dev/billing?" in result.output
     assert len(rows("card-неполный.xlsx", "Отзывы")) == 1
 
 
@@ -314,7 +314,8 @@ def test_a_shop_of_any_size_is_read_whole(api, total, size):
 
 
 @pytest.mark.parametrize("old_option", [[], ["--yes"], ["-y"]])
-def test_a_large_run_starts_at_once(api, old_option):
+def test_a_large_run_starts_at_once_and_goes_to_the_end(api, old_option):
+    # Short pages: the shop costs more than three thousand products usually do
     api.will_answer(Marketplace(5000, 20))
     result = run(SHOP, "--limit", "3000", "-o", "magazin.xlsx", *old_option)
     assert result.exit_code == 0, result.output
