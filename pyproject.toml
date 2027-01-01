@@ -1,6 +1,6 @@
 [project]
 name = "wildberries-parser"
-version = "0.1.6"
+version = "0.1.7"
 description = "Парсер Wildberries: весь магазин продавца в Excel. Цены, остатки, рейтинг. Карточки и отзывы без ключа"
 dynamic = ["readme"]
 license = "MIT"

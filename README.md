@@ -269,7 +269,6 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 | `-o`, `--output` | Имя файла `.xlsx`. Без него составится из запроса |
 | `-n`, `--limit` | Сколько товаров собрать. По умолчанию магазин целиком, из поиска и бренда 100 |
 | `--peek` | Показать один товар на экране, файл не писать |
-| `-y`, `--yes` | Не спрашивать согласия |
 
 Свои заметки и расчёты держите в копии файла: при следующем запуске парсер записывает его заново. На листе «Изменения» последнее сравнение. Чтобы сохранить вчерашнее, скопируйте файл перед запуском.
 
@@ -312,12 +311,12 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 | «WB закрыл этот адрес» | Обновите парсер: `uvx wildberries-parser@latest --version` |
 | «Чтобы их получить, нужен ключ» | Сохраните ключ, как в шаге 2, и откройте новое окно |
 | «Ключ не подошёл» | Скопируйте ключ целиком или создайте новый |
-| «Не хватило» | Уменьшите `--limit`. Если не поможет, дождитесь обновления: где посмотреть дату, написано рядом. Карточка и отзывы одного товара работают и без ключа |
+| «Кредиты закончились» | [Докупите кредиты](https://app.mpdata.dev/billing?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wildberries-parser) |
 | «Слишком много запросов» | Подождите, сколько написано, и повторите |
 | «Файл открыт в Excel» | Закройте его и повторите |
 | `uvx` не найден | Откройте новое окно терминала после установки `uv` |
 
-Похоже на ошибку в самом парсере? Напишите нам [на GitHub](https://github.com/mpdata-dev/wildberries-parser/issues) или на [support@mpdata.dev](mailto:support@mpdata.dev). Ключ не присылайте.
+Похоже на ошибку в самом парсере? Напишите нам [на GitHub](https://github.com/mpdata-dev/wildberries-parser/issues) или на [support@mpdata.dev](mailto:support@mpdata.dev).
 
 <a href="https://github.com/mpdata-dev/ozon-wb-shop-scout"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/dalshe-phone-dark.webp">

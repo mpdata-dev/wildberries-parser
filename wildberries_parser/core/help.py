@@ -17,7 +17,11 @@ class RussianCommand(TyperCommand):
     def format_options(self, ctx: Any, formatter: Any) -> None:
         """What to collect, then the options."""
         for heading, kind in (("Что собрать", "argument"), ("Параметры", "option")):
-            params = [one for one in self.get_params(ctx) if one.param_type_name == kind]
+            params = [
+                one
+                for one in self.get_params(ctx)
+                if one.param_type_name == kind and not getattr(one, "hidden", False)
+            ]
             with formatter.section(heading):
                 formatter.write_dl([(_name(one), one.help or "") for one in params])
 

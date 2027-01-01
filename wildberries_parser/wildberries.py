@@ -61,15 +61,13 @@ class Wildberries(Marketplace):
         shared.PAGE,
     )
     prices = {_PRICE: "для всех", _WALLET_PRICE: "с WB Кошельком"}
-    rows_per_credit = 100
     most_rows = 6000
     price_in_list = True
-    card_credits = 1
     header_colors = HeaderColors("#E8CDA6", "#24180E", "#F25C0C")
     gone_note = "WB убирает из списка и то, что распродано, и то, что снято с продажи"
 
     def limit(self, target: Target, asked: int | None) -> int | None:
-        """A shop is read whole: 500 products of it cost about 5 credits."""
+        """A shop is read whole."""
         return asked if "seller_ids" in target.search else super().limit(target, asked)
 
     def depth(self, target: Target, *, full: bool) -> Depth:
@@ -77,12 +75,6 @@ class Wildberries(Marketplace):
         if target.product_ids and not has_key():
             return Depth.NO_PRICES
         return super().depth(target, full=full)
-
-    def most_credits(self, target: Target, limit: int | None, *, full: bool) -> int:
-        """The card and the reviews are free without a key."""
-        if target.product_ids and not has_key():
-            return 0
-        return super().most_credits(target, limit, full=full)
 
     def price_note(self, target: Target, *, full: bool) -> str:
         """Both prices are in every answer with a key."""

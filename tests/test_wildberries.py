@@ -228,7 +228,7 @@ def test_reviews_stay_when_credits_ran_out(api, site):
     api.will_answer(problem(402, "insufficient_credits", credits_required=1))
     result = run(CARD, "-o", "card.xlsx")
     assert result.exit_code == 1
-    assert "Не хватило кредитов" in result.output
+    assert "Кредиты закончились. Докупить: https://app.mpdata.dev/billing?" in result.output
     assert len(rows("card-неполный.xlsx", "Отзывы")) == 1
 
 
@@ -303,24 +303,23 @@ class Marketplace:
 
 @pytest.mark.parametrize("size", [94, 97, 99, 100])
 @pytest.mark.parametrize("total", [40, 500, 2300])
-def test_the_cost_of_a_shop_is_known_before_it_is_read(api, total, size):
+def test_a_shop_of_any_size_is_read_whole(api, total, size):
     shop = Marketplace(total, size)
     api.will_answer(shop)
     result = run(SHOP, "-o", "magazin.xlsx")
     assert result.exit_code == 0, result.output
-    assert "кредит" not in result.output, "a shop of any size costs less than is asked about"
     assert len(rows("magazin.xlsx")) == total
     assert api.asked[0][1]["limit"] == "500"
     assert shop.charged <= -(-total // 100) + 2 * -(-total // 500), "pages are not paid for twice"
 
 
-def test_the_reading_stops_at_the_cost_it_named(api):
-    shop = Marketplace(5000, 20)
-    api.will_answer(shop)
-    result = run(SHOP, "--limit", "500", "-o", "magazin.xlsx")
-    assert result.exit_code == 1
-    assert "Остановились на" in result.output
-    assert shop.charged <= 7
+@pytest.mark.parametrize("old_option", [[], ["--yes"], ["-y"]])
+def test_a_large_run_starts_at_once(api, old_option):
+    api.will_answer(Marketplace(5000, 20))
+    result = run(SHOP, "--limit", "3000", "-o", "magazin.xlsx", *old_option)
+    assert result.exit_code == 0, result.output
+    assert "кредит" not in result.output and "?" not in result.output
+    assert len(rows("magazin.xlsx")) == 3000
 
 
 def test_a_shorter_run_does_not_replace_the_shop(api):

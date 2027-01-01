@@ -72,10 +72,7 @@ def main(
         bool,
         typer.Option("--peek", help="Показать один товар на экране и ничего не записывать."),
     ] = False,
-    yes: Annotated[
-        bool,
-        typer.Option("--yes", "-y", help="Не спрашивать согласия на расход больше 100 кредитов."),
-    ] = False,
+    _yes: Annotated[bool, typer.Option("--yes", "-y", hidden=True)] = False,
     _version: Annotated[
         bool,
         typer.Option(
@@ -84,7 +81,7 @@ def main(
     ] = False,
 ) -> None:
     """Магазин Wildberries в Excel: цены, остатки, рейтинг, отзывы и ссылки."""
-    run(_WILDBERRIES, Command(what, output, limit, peek, yes), collect_with_open_data)
+    run(_WILDBERRIES, Command(what, output, limit, peek), collect_with_open_data)
 
 
 def cli() -> NoReturn:

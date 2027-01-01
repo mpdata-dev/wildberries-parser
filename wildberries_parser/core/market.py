@@ -1,8 +1,7 @@
-"""What a marketplace is for the program: its links, its columns and what a run costs."""
+"""What a marketplace is for the program: its links and its columns."""
 
 from __future__ import annotations
 
-import math
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -23,9 +22,6 @@ _TRACKING = re.compile(
 
 _POPULAR = {("sort", "popular"), ("sorting", "score")}
 """The order of the site that stands in a link by itself."""
-_ROWS_PER_CALL = 500
-CREDITS_TO_ASK = 100
-"""A run that can cost more waits for consent: it is a tenth of a free month."""
 
 
 class Depth(IntEnum):
@@ -136,11 +132,8 @@ class Marketplace:
     columns: ClassVar[Sequence[Column]]
     prices: ClassVar[Mapping[str, str]]
     """Columns with prices and how each is called on the sheet of changes."""
-    rows_per_credit: ClassVar[int]
-    """How many products a credit reads at the least."""
     most_rows: ClassVar[int]
     """How many products of one list the marketplace shows."""
-    card_credits: ClassVar[int]
     price_in_list: ClassVar[bool]
     """Whether a list has the price for everyone."""
     extra_sheets: ClassVar[Sequence[str]] = ()
@@ -176,23 +169,6 @@ class Marketplace:
     def depth(self, target: Target, *, full: bool) -> Depth:
         """How much a run reads of each product."""
         return Depth.CARDS if full or target.product_ids else Depth.LIST
-
-    def most_credits(self, target: Target, limit: int | None, *, full: bool) -> int:
-        """The upper bound of what the run costs; the reading stops at it."""
-        if target.product_ids:
-            return len(target.product_ids) * self.card_credits
-        rows = limit or self.most_rows
-        cards = rows * self.card_credits if full else 0
-        return self.list_credits(rows) + cards
-
-    def list_credits(self, rows: int) -> int:
-        """The upper bound for a list. A call reads up to 500 rows, and the pages at both its ends
-        may be paid for twice."""
-        return math.ceil(rows / self.rows_per_credit) + 2 * math.ceil(rows / _ROWS_PER_CALL)
-
-    def next_call_credits(self, rows: int) -> int:
-        """The most that the next call of a list with ``rows`` to go can cost."""
-        return math.ceil(min(rows, _ROWS_PER_CALL) / self.rows_per_credit) + 1
 
     def narrowing_advice(self, target: Target) -> str:
         """What to do when the marketplace does not show the whole list."""
