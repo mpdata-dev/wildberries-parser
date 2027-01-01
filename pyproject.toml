@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://mpdata.dev/?utm_source=github&utm_medium=readme&utm_content=wildberries-parser"
+Homepage = "https://mpdata.dev/?utm_source=pypi&utm_medium=referral&utm_campaign=package&utm_content=wildberries-parser"
 Repository = "https://github.com/mpdata-dev/wildberries-parser"
 
 [project.scripts]
@@ -55,6 +55,10 @@ replacement = '\1="https://raw.githubusercontent.com/mpdata-dev/wildberries-pars
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = 'href="examples/'
 replacement = 'href="https://github.com/mpdata-dev/wildberries-parser/blob/main/examples/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'utm_source=github&utm_medium=referral&utm_campaign=readme'
+replacement = 'utm_source=pypi&utm_medium=referral&utm_campaign=package'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((examples/|LICENSE|THIRD_PARTY)'

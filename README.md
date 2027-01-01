@@ -193,7 +193,7 @@ uvx wildberries-parser https://www.wildberries.ru/catalog/141217830/detail.aspx
 </picture>
 </p>
 
-Поставьте `uv`, сохраните ключ и скачайте первый магазин. Данные даёт MPData. Есть бесплатный тариф, без карты: [создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=readme&utm_content=wildberries-parser).
+Поставьте `uv`, сохраните ключ и скачайте первый магазин. Данные даёт MPData. Есть бесплатный тариф, без карты: [создайте ключ](https://app.mpdata.dev/keys?new=1&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wildberries-parser).
 
 Для карточки и отзывов ключ не нужен, второй шаг пропустите.
 
