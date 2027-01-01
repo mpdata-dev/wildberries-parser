@@ -1,4 +1,4 @@
-"""One run of the command: checks, consent, collection and the file."""
+"""One run of the command: checks, collection and the file."""
 
 from __future__ import annotations
 
@@ -16,9 +16,8 @@ from typing import NoReturn, Protocol
 import typer
 
 from .changes import Comparison, compare, has_prices
-from .collect import Collection, Progress, WaitNotice, has_key
+from .collect import Collection, Progress, WaitNotice
 from .market import (
-    CREDITS_TO_ASK,
     Column,
     Depth,
     Kind,
@@ -31,7 +30,7 @@ from .market import (
 )
 from .names import CHANGES, PHOTO, PRODUCTS
 from .photos import download_photos
-from .report import about_sheet, list_line, say, spent_line, tell, why_empty
+from .report import about_sheet, list_line, say, tell, why_empty
 from .workbook import (
     SUFFIX,
     PreviousRun,
@@ -70,7 +69,6 @@ class Command:
     output: Path | None
     limit: int | None
     peek: bool
-    yes: bool
     full: bool = False
 
 
@@ -132,8 +130,7 @@ def run(marketplace: Marketplace, command: Command, collect: Collect) -> None:
     """Collects what the command asks for and writes the file.
 
     Raises:
-        typer.Exit: 1 when nothing or not everything was collected, 2 when the command is wrong or
-            there is no consent to its cost.
+        typer.Exit: 1 when nothing or not everything was collected, 2 when the command is wrong.
     """
     try:
         target = marketplace.target(command.words)
@@ -144,18 +141,11 @@ def run(marketplace: Marketplace, command: Command, collect: Collect) -> None:
         typer.echo(f"{marketplace.title}: {textwrap.shorten(target.title, 90, placeholder='…')}")
         if target.ignored:
             say(f"Фильтры из ссылки не применены: {', '.join(target.ignored)}")
-        most = marketplace.most_credits(target, limit, full=command.full)
-        is_large = most > CREDITS_TO_ASK and has_key()
-        if is_large:
-            _agree_on_cost(most, command)
     except UsageError as error:
         _fail(str(error), _WRONG_COMMAND)
 
     read = partial(collect, marketplace, target, limit, full=command.full)
     collection = _show_progress(read)
-    if is_large:
-        # said before the file is written: the money is gone even if there is no file
-        say(spent_line(collection))
     if not collection.products:
         _fail(why_empty(marketplace, target, collection), _NOT_COLLECTED)
     _save(marketplace, target, collection, place, full=command.full)
@@ -186,28 +176,6 @@ def _find_place(
     lesser = look(place.path.with_stem("-".join([place.path.stem, *labels])))
     typer.echo(f"В {place.path} таблица полнее, она останется. Новая будет в {lesser.path}")
     return lesser
-
-
-def _agree_on_cost(most: int, command: Command) -> None:
-    """Names the most that a large run can cost and asks about it.
-
-    Raises:
-        UsageError: Nobody agreed.
-    """
-    cost = plural(most, "кредита", "кредитов", "кредитов")
-    say(f"Расход: до {cost}")
-    if command.yes:
-        return
-    if not _is_person_here():
-        raise UsageError(f"Чтобы согласиться на расход до {cost}, добавьте --yes")
-    if input("  Продолжить? [д/Н] ").strip().lower() not in {"д", "да", "y", "yes"}:
-        raise UsageError(
-            "Ничего не потрачено. Чтобы собрать меньше, добавьте, например, --limit 30"
-        )
-
-
-def _is_person_here() -> bool:
-    return sys.stdin.isatty()
 
 
 def _show_progress[T](read: Callable[..., T]) -> T:
@@ -304,7 +272,7 @@ def _save(
         typer.secho(f"Готово: {result}", fg="green")
     tell(
         collection,
-        list_line(marketplace, target, collection, full=full),
+        list_line(target, collection),
         price_note,
         comparison,
         previous,

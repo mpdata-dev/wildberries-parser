@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from itertools import batched
 
@@ -40,8 +39,6 @@ class Collection:
     sheets: list[Sheet] = field(default_factory=list)
     offer: str | None = None
     """What else can be had, said after everything."""
-    credits_charged: int = 0
-    credits_left: int | None = None
 
     @property
     def problems(self) -> list[str]:
@@ -57,34 +54,20 @@ def collect(
     result = Collection()
     try:
         with Client(marketplace.code) as client:
-            try:
-                without_card: Iterable[str] = ()
-                if target.product_ids:
-                    _read_products(client, marketplace, target.product_ids, result, progress)
-                else:
-                    _read_list(client, marketplace, target, limit, result, progress)
-                    if full:
-                        without_card = _add_cards(client, marketplace, result, progress)
-                needs_price = marketplace.price_in_list or full or bool(target.product_ids)
-                _check_prices(marketplace, result, without_card, needs_price=needs_price)
-            finally:
-                left = client.credits_remaining
-                result.credits_left = None if isinstance(left, Unknown) else left
+            without_card: Iterable[str] = ()
+            if target.product_ids:
+                _read_products(client, marketplace, target.product_ids, result, progress)
+            else:
+                _read_list(client, marketplace, target, limit, result, progress)
+                if full:
+                    without_card = _add_cards(client, marketplace, result, progress)
+            needs_price = marketplace.price_in_list or full or bool(target.product_ids)
+            _check_prices(marketplace, result, without_card, needs_price=needs_price)
     except ApiError as error:
-        result.failure = explain(error, marketplace, result.credits_left)
+        result.failure = explain(error, marketplace)
     except KeyboardInterrupt:
         result.failure = "Вы остановили сбор."
     return result
-
-
-@contextmanager
-def _counting_refusals(result: Collection) -> Iterator[None]:
-    """Counts what a call that ended with an error has cost."""
-    try:
-        yield
-    except ApiError as error:
-        result.credits_charged += error.credits_charged
-        raise
 
 
 def _read_list(
@@ -95,38 +78,23 @@ def _read_list(
     result: Collection,
     progress: Progress,
 ) -> None:
-    most = limit or marketplace.most_rows
-    ceiling = marketplace.list_credits(most)
-    with _counting_refusals(result):
-        found = client.search(**target.search, limit=most)
+    found = client.search(**target.search, limit=limit or marketplace.most_rows)
     result.corrected_query = found.corrected_query or None
-    try:
-        for product in found:
-            result.products.append(product)
-            if len(result.products) % 10 == 0:
-                progress(f"Собрано {len(result.products)}")
-            left = most - len(result.products)
-            is_call_next = left and len(result.products) == found.returned_count
-            next_call = marketplace.next_call_credits(left)
-            if is_call_next and found.credits_charged + next_call > ceiling:
-                break
-    finally:
-        result.credits_charged += found.credits_charged
+    for product in found:
+        result.products.append(product)
+        if len(result.products) % 10 == 0:
+            progress(f"Собрано {len(result.products)}")
     result.is_whole = found.complete
     result.incomplete_reason = found.incomplete_reason
     if result.products:
-        _tell_incomplete(marketplace, target, limit, ceiling, result)
+        _tell_incomplete(marketplace, target, limit, result)
     if extra := sum(product.matches_query is False for product in result.products):
         goods = plural(extra, "товар", "товара", "товаров")
         result.notes.append(f"{goods} не по запросу: {marketplace.title} добавил от себя")
 
 
 def _tell_incomplete(
-    marketplace: Marketplace,
-    target: Target,
-    limit: int | None,
-    ceiling: int,
-    result: Collection,
+    marketplace: Marketplace, target: Target, limit: int | None, result: Collection
 ) -> None:
     """Says why the list is not the one asked for. The first products up to ``limit`` are."""
     count = len(result.products)
@@ -139,11 +107,6 @@ def _tell_incomplete(
             )
         case _ if result.is_whole or (limit and count >= limit):
             return
-        case "not_loaded" if count < marketplace.most_rows:
-            result.gaps.append(
-                f"Остановились на {count}: дальше вышло бы дороже обещанных {ceiling} кредитов. "
-                "Нужно больше товаров: увеличьте --limit."
-            )
         case _:
             result.gaps.append(
                 f"{marketplace.title} показал первые {count} и дальше не показывает. "
@@ -196,7 +159,7 @@ def _read_products(
     result: Collection,
     progress: Progress,
 ) -> None:
-    missing = _read_cards(client, ids, result, progress, result.products.append)
+    missing = _read_cards(client, ids, progress, result.products.append)
     result.is_whole = True
     _tell_missing(missing, marketplace, "Не прочитаны цены", result)
 
@@ -213,7 +176,7 @@ def _add_cards(
         listed = result.products[place].to_dict()
         result.products[place] = Product(listed | card.to_dict())
 
-    missing = _read_cards(client, places, result, progress, put)
+    missing = _read_cards(client, places, progress, put)
     _tell_missing(missing, marketplace, "Остались без цены для всех", result)
     return missing
 
@@ -221,7 +184,6 @@ def _add_cards(
 def _read_cards(
     client: Client,
     ids: Iterable[str],
-    result: Collection,
     progress: Progress,
     put: Callable[[Product], None],
 ) -> dict[str, str]:
@@ -229,9 +191,7 @@ def _read_cards(
     ids = list(ids)
     missing: dict[str, str] = {}
     for done, group in enumerate(batched(ids, _CARDS_AT_ONCE)):
-        with _counting_refusals(result):
-            cards = client.products(group)
-        result.credits_charged += cards.credits_charged
+        cards = client.products(group)
         for card in cards:
             put(card)
         missing |= cards.errors
@@ -285,7 +245,7 @@ def how_to_get_key(command: str, lead: str) -> str:
     )
 
 
-def explain(error: ApiError, marketplace: Marketplace, credits_left: int | None) -> str:
+def explain(error: ApiError, marketplace: Marketplace) -> str:
     """What happened and what to do."""
     if isinstance(error, AuthenticationError):
         if not has_key():
@@ -297,25 +257,19 @@ def explain(error: ApiError, marketplace: Marketplace, credits_left: int | None)
         )
     match error.code:
         case "insufficient_credits":
-            left = "" if credits_left is None else f", осталось {credits_left}"
-            need = f": нужно {error.credits_required}{left}" if error.credits_required else ""
-            advice = "Уменьшите --limit. " if credits_left else ""
             return (
-                f"Не хватило кредитов{need}. {advice}Дата обновления кредитов указана в кабинете: "
+                "Не хватает кредитов. Докупить: "
                 f"https://app.mpdata.dev/billing?{_LABEL}={marketplace.command}"
             )
         case "unreadable_answer":
-            cost = plural(error.credits_charged, "кредит", "кредита", "кредитов")
-            spent = f", но списано {cost}" if error.credits_charged else ""
             return (
-                f"Ответ MPData не удалось прочитать{spent}. Повторите команду, повтор оплачивается "
-                f"заново. Если не поможет, обновите парсер: uvx {marketplace.command}@latest"
+                "Ответ MPData не удалось прочитать. Повторите команду. "
+                f"Если не поможет, обновите парсер: uvx {marketplace.command}@latest"
             )
         case "rate_limited":
             wait = f"{error.retry_after_seconds:.0f} с" if error.retry_after_seconds else "минуту"
             return (
-                f"Слишком много запросов для вашего тарифа. Подождите {wait} и повторите команду. "
-                "За отказ кредиты не списаны."
+                f"Слишком много запросов для вашего тарифа. Подождите {wait} и повторите команду."
             )
         case "not_found" | "filter_not_applied":
             return f"{marketplace.title} не знает такого номера. Проверьте ссылку."
@@ -328,8 +282,7 @@ def explain(error: ApiError, marketplace: Marketplace, credits_left: int | None)
                 f" Номер запроса для поддержки: {error.request_id}." if error.request_id else ""
             )
             return (
-                f"{marketplace.title} сейчас не отвечает. Повторите через несколько минут, "
-                f"за сбой кредиты не списаны.{number}"
+                f"{marketplace.title} сейчас не отвечает. Повторите через несколько минут.{number}"
             )
         case _:
             return f"Запрос не принят: {error}"
